@@ -17,7 +17,7 @@
 import os
 import time
 from functools import cached_property
-from typing import Any, Dict, Final, List, Optional, final
+from typing import Any, Dict, Final, List, Optional, final, Literal
 
 from rtlmeter import yaml_descriptor
 
@@ -32,6 +32,8 @@ class Context:
     verbose: bool
     # Timeout deadline in seconds from epoch
     deadline: Optional[float]
+
+    tool: Literal["slang", "verilator"]
 
     def __init__(self) -> None:
         self.verbose = False
@@ -91,6 +93,11 @@ class Context:
         if self.deadline is None:
             return None
         return int(max(0, self.deadline - time.time()))
+
+    def setTool(self, tool: str) -> None:
+        if tool not in ("slang", "verilator"):
+            raise ValueError(f"Unknown tool '{tool}'")
+        self.tool = tool
 
 
 CTX: Final[Context] = Context()

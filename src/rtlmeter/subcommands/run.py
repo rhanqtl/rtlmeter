@@ -24,7 +24,8 @@ from typing import Dict, List, Tuple
 
 import tabulate
 
-import rtlmeter.verilator as sim
+import rtlmeter.verilator as verilator
+import rtlmeter.slang as slang
 from rtlmeter import misc
 from rtlmeter.cgraph import CGraph, CNode, CStatus
 from rtlmeter.context import CTX
@@ -63,7 +64,13 @@ def compile(
     cgraph: CGraph, descr: CompileDescriptor, compileDir: str, extraArgs: List[str]
 ) -> Tuple[CNode, CNode]:
     # Compilation
-    startNode, endNode = sim.compile(cgraph, descr, compileDir, extraArgs)
+    match CTX.tool:
+        case "verilator":
+            startNode, endNode = verilator.compile(cgraph, descr, compileDir, extraArgs)
+        case "slang":
+            startNode, endNode = slang.compile(cgraph, descr, compileDir, extraArgs)
+        case _:
+            assert False
     # Add prep and post hooks
     startNode, endNode = addHooks(cgraph, descr, compileDir, startNode, endNode)
 
@@ -97,7 +104,13 @@ def execute(
     cgraph: CGraph, descr: ExecuteDescriptor, compileDir: str, executeDir: str, extraArgs: List[str]
 ) -> Tuple[CNode, CNode]:
     # Execution
-    startNode, endNode = sim.execute(cgraph, descr, compileDir, executeDir, extraArgs)
+    match CTX.tool:
+        case "verilator":
+            startNode, endNode = verilator.execute(cgraph, descr, compileDir, executeDir, extraArgs)
+        case "slang":
+            startNode, endNode = slang.execute(cgraph, descr, compileDir, executeDir, extraArgs)
+        case _:
+            assert False
     # Add prep and post hooks
     startNode, endNode = addHooks(cgraph, descr, executeDir, startNode, endNode)
 
@@ -125,6 +138,7 @@ def execute(
 def main(args: argparse.Namespace) -> None:
     CTX.verbose = args.verbose
     CTX.setTimeout(args.timeout)
+    CTX.setTool(args.tool)
 
     if CTX.verbose and args.compileArgs:
         misc.echo(f"compileArgs: {args.compileArgs}")
@@ -254,6 +268,8 @@ def addSubcommands(subParsers) -> None:
         metavar="MINUTES",
     )
     parser.add_argument("--verbose", help="Report more info about the process", action="store_true")
+
+    parser.add_argument("--tool", choices=("verilator", "slang"), default="slang")
 
     parserWorkRootGroup = parser.add_argument_group("Options to specify working directory")
     parserWorkRootGroup.add_argument(

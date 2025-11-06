@@ -71,6 +71,8 @@ class CompileDescriptor:
 
     verilatorArgs: List[str]
 
+    slangArgs: List[str]
+
     def __init__(self, case: str) -> None:
         self.design, self.config = case.split(":")
         self.case = case
@@ -137,6 +139,8 @@ class CompileDescriptor:
 
         # verilatorArgs are optional
         self.verilatorArgs = gatherList("verilatorArgs")
+
+        self.slangArgs = gatherList("slangArgs")
 
 
 @final
