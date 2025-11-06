@@ -68,6 +68,12 @@ _CompileDescriptor: &CompileDescriptor
                     type:
                         - string
                         - number
+            slangArgs:
+                type: array
+                items:
+                    type:
+                        - string
+                        - number
             prepHook:
                 type: string
             postHook:

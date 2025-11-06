@@ -406,6 +406,8 @@ compile:
     - -Gsim_clock_period_p=10
     - -Gsim_reset_cycles_lo_p=0
     - -Gsim_reset_cycles_hi_p=20
+  slangArgs:
+    - --timescale 1ns/1ps
 
 execute:
   common:
